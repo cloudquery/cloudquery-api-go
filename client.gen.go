@@ -168,6 +168,16 @@ type ClientInterface interface {
 
 	GetEnvZeroSetupStatus(ctx context.Context, operation EnvzeroSetupOperation, body GetEnvZeroSetupStatusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CreateCLILoginCodeWithBody request with any body
+	CreateCLILoginCodeWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreateCLILoginCode(ctx context.Context, body CreateCLILoginCodeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ExchangeCLILoginCodeWithBody request with any body
+	ExchangeCLILoginCodeWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	ExchangeCLILoginCode(ctx context.Context, body ExchangeCLILoginCodeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// CQHealthCheck request
 	CQHealthCheck(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -902,6 +912,54 @@ func (c *Client) GetEnvZeroSetupStatusWithBody(ctx context.Context, operation En
 
 func (c *Client) GetEnvZeroSetupStatus(ctx context.Context, operation EnvzeroSetupOperation, body GetEnvZeroSetupStatusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetEnvZeroSetupStatusRequest(c.Server, operation, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateCLILoginCodeWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateCLILoginCodeRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateCLILoginCode(ctx context.Context, body CreateCLILoginCodeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateCLILoginCodeRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ExchangeCLILoginCodeWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewExchangeCLILoginCodeRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ExchangeCLILoginCode(ctx context.Context, body ExchangeCLILoginCodeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewExchangeCLILoginCodeRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3700,6 +3758,86 @@ func NewGetEnvZeroSetupStatusRequestWithBody(server string, operation EnvzeroSet
 	}
 
 	operationPath := fmt.Sprintf("/api/envzero/setup/%s/status", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCreateCLILoginCodeRequest calls the generic CreateCLILoginCode builder with application/json body
+func NewCreateCLILoginCodeRequest(server string, body CreateCLILoginCodeJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateCLILoginCodeRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateCLILoginCodeRequestWithBody generates requests for CreateCLILoginCode with any type of body
+func NewCreateCLILoginCodeRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/cli-login/codes")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewExchangeCLILoginCodeRequest calls the generic ExchangeCLILoginCode builder with application/json body
+func NewExchangeCLILoginCodeRequest(server string, body ExchangeCLILoginCodeJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewExchangeCLILoginCodeRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewExchangeCLILoginCodeRequestWithBody generates requests for ExchangeCLILoginCode with any type of body
+func NewExchangeCLILoginCodeRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/cli-login/exchange")
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -9635,6 +9773,16 @@ type ClientWithResponsesInterface interface {
 
 	GetEnvZeroSetupStatusWithResponse(ctx context.Context, operation EnvzeroSetupOperation, body GetEnvZeroSetupStatusJSONRequestBody, reqEditors ...RequestEditorFn) (*GetEnvZeroSetupStatusResponse, error)
 
+	// CreateCLILoginCodeWithBodyWithResponse request with any body
+	CreateCLILoginCodeWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateCLILoginCodeResponse, error)
+
+	CreateCLILoginCodeWithResponse(ctx context.Context, body CreateCLILoginCodeJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateCLILoginCodeResponse, error)
+
+	// ExchangeCLILoginCodeWithBodyWithResponse request with any body
+	ExchangeCLILoginCodeWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ExchangeCLILoginCodeResponse, error)
+
+	ExchangeCLILoginCodeWithResponse(ctx context.Context, body ExchangeCLILoginCodeJSONRequestBody, reqEditors ...RequestEditorFn) (*ExchangeCLILoginCodeResponse, error)
+
 	// CQHealthCheckWithResponse request
 	CQHealthCheckWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*CQHealthCheckResponse, error)
 
@@ -10512,6 +10660,57 @@ func (r GetEnvZeroSetupStatusResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r GetEnvZeroSetupStatusResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type CreateCLILoginCodeResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *CreateCLILoginCode201Response
+	JSON400      *BadRequest
+	JSON401      *RequiresAuthentication
+	JSON429      *TooManyRequests
+	JSON500      *InternalError
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateCLILoginCodeResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateCLILoginCodeResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ExchangeCLILoginCodeResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ExchangeCLILoginCode200Response
+	JSON400      *BadRequest
+	JSON429      *TooManyRequests
+	JSON500      *InternalError
+}
+
+// Status returns HTTPResponse.Status
+func (r ExchangeCLILoginCodeResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ExchangeCLILoginCodeResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -13563,6 +13762,40 @@ func (c *ClientWithResponses) GetEnvZeroSetupStatusWithResponse(ctx context.Cont
 	return ParseGetEnvZeroSetupStatusResponse(rsp)
 }
 
+// CreateCLILoginCodeWithBodyWithResponse request with arbitrary body returning *CreateCLILoginCodeResponse
+func (c *ClientWithResponses) CreateCLILoginCodeWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateCLILoginCodeResponse, error) {
+	rsp, err := c.CreateCLILoginCodeWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateCLILoginCodeResponse(rsp)
+}
+
+func (c *ClientWithResponses) CreateCLILoginCodeWithResponse(ctx context.Context, body CreateCLILoginCodeJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateCLILoginCodeResponse, error) {
+	rsp, err := c.CreateCLILoginCode(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateCLILoginCodeResponse(rsp)
+}
+
+// ExchangeCLILoginCodeWithBodyWithResponse request with arbitrary body returning *ExchangeCLILoginCodeResponse
+func (c *ClientWithResponses) ExchangeCLILoginCodeWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ExchangeCLILoginCodeResponse, error) {
+	rsp, err := c.ExchangeCLILoginCodeWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseExchangeCLILoginCodeResponse(rsp)
+}
+
+func (c *ClientWithResponses) ExchangeCLILoginCodeWithResponse(ctx context.Context, body ExchangeCLILoginCodeJSONRequestBody, reqEditors ...RequestEditorFn) (*ExchangeCLILoginCodeResponse, error) {
+	rsp, err := c.ExchangeCLILoginCode(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseExchangeCLILoginCodeResponse(rsp)
+}
+
 // CQHealthCheckWithResponse request returning *CQHealthCheckResponse
 func (c *ClientWithResponses) CQHealthCheckWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*CQHealthCheckResponse, error) {
 	rsp, err := c.CQHealthCheck(ctx, reqEditors...)
@@ -15875,6 +16108,107 @@ func ParseGetEnvZeroSetupStatusResponse(rsp *http.Response) (*GetEnvZeroSetupSta
 			return nil, err
 		}
 		response.JSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateCLILoginCodeResponse parses an HTTP response from a CreateCLILoginCodeWithResponse call
+func ParseCreateCLILoginCodeResponse(rsp *http.Response) (*CreateCLILoginCodeResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateCLILoginCodeResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest CreateCLILoginCode201Response
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest RequiresAuthentication
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseExchangeCLILoginCodeResponse parses an HTTP response from a ExchangeCLILoginCodeWithResponse call
+func ParseExchangeCLILoginCodeResponse(rsp *http.Response) (*ExchangeCLILoginCodeResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ExchangeCLILoginCodeResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ExchangeCLILoginCode200Response
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest InternalError

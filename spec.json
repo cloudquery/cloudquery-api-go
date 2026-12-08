@@ -3737,6 +3737,88 @@
         "x-internal" : true
       }
     },
+    "/cli-login/codes" : {
+      "post" : {
+        "description" : "Create a single-use code for `cloudquery login`. The browser sends the code to the CLI callback instead of the refresh token. The CLI exchanges the code with its PKCE code verifier at `POST /cli-login/exchange`. Requires an interactive user session; API keys and other machine sessions are rejected.",
+        "operationId" : "CreateCLILoginCode",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateCLILoginCode_request"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CreateCLILoginCode_201_response"
+                }
+              }
+            },
+            "description" : "Code created"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/RequiresAuthentication"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/InternalError"
+          }
+        },
+        "tags" : [ "users" ],
+        "x-internal" : true
+      }
+    },
+    "/cli-login/exchange" : {
+      "post" : {
+        "description" : "Exchange a single-use code from `POST /cli-login/codes` for the token. The code is deleted on the first attempt, also when the code verifier is wrong. Unknown, expired, reused codes and wrong verifiers all return the same 400 response.",
+        "operationId" : "ExchangeCLILoginCode",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExchangeCLILoginCode_request"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExchangeCLILoginCode_200_response"
+                }
+              }
+            },
+            "description" : "Code exchanged"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/InternalError"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "users" ],
+        "x-internal" : true
+      }
+    },
     "/user/totp/verify" : {
       "post" : {
         "description" : "Verify a one time password for MFA",
@@ -8913,6 +8995,63 @@
           }
         },
         "required" : [ "custom_token" ]
+      },
+      "CreateCLILoginCode_request" : {
+        "additionalProperties" : { },
+        "properties" : {
+          "code_challenge" : {
+            "description" : "PKCE S256 code challenge: base64url without padding of the SHA-256 of the CLI's code verifier.",
+            "maxLength" : 43,
+            "minLength" : 43,
+            "pattern" : "^[A-Za-z0-9_-]{43}$"
+          },
+          "refresh_token" : {
+            "description" : "The Firebase refresh token that the CLI receives after the exchange.",
+            "maxLength" : 4096,
+            "minLength" : 1
+          }
+        },
+        "required" : [ "code_challenge", "refresh_token" ]
+      },
+      "CreateCLILoginCode_201_response" : {
+        "properties" : {
+          "code" : {
+            "description" : "Single-use login code.",
+            "type" : "string"
+          },
+          "expires_at" : {
+            "description" : "Time after which the code can no longer be exchanged.",
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "expires_at" ]
+      },
+      "ExchangeCLILoginCode_request" : {
+        "additionalProperties" : { },
+        "properties" : {
+          "code" : {
+            "description" : "The code from the CLI callback.",
+            "maxLength" : 128,
+            "minLength" : 1
+          },
+          "code_verifier" : {
+            "description" : "The PKCE code verifier that only the CLI knows.",
+            "maxLength" : 128,
+            "minLength" : 43,
+            "pattern" : "^[A-Za-z0-9._~-]{43,128}$"
+          }
+        },
+        "required" : [ "code", "code_verifier" ]
+      },
+      "ExchangeCLILoginCode_200_response" : {
+        "properties" : {
+          "token" : {
+            "description" : "The token stored with the code.",
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ]
       },
       "UserTOTPVerify_request" : {
         "additionalProperties" : { },

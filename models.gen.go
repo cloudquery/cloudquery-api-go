@@ -756,6 +756,25 @@ type CreateAddonVersionRequest struct {
 	PluginDeps *[]string `json:"plugin_deps,omitempty"`
 }
 
+// CreateCLILoginCode201Response defines model for CreateCLILoginCode_201_response.
+type CreateCLILoginCode201Response struct {
+	// Code Single-use login code.
+	Code string `json:"code"`
+
+	// ExpiresAt Time after which the code can no longer be exchanged.
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
+// CreateCLILoginCodeRequest defines model for CreateCLILoginCode_request.
+type CreateCLILoginCodeRequest struct {
+	// CodeChallenge PKCE S256 code challenge: base64url without padding of the SHA-256 of the CLI's code verifier.
+	CodeChallenge interface{} `json:"code_challenge"`
+
+	// RefreshToken The Firebase refresh token that the CLI receives after the exchange.
+	RefreshToken         interface{}            `json:"refresh_token"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
 // CreateEnvZeroHandoff201Response defines model for CreateEnvZeroHandoff_201_response.
 type CreateEnvZeroHandoff201Response struct {
 	ExpiresAt time.Time          `json:"expires_at"`
@@ -1116,6 +1135,22 @@ type EnvZeroSetupRecordFieldsProvisioning string
 type EnvZeroSetupRecordFieldsFailure struct {
 	Code   string  `json:"code"`
 	Detail *string `json:"detail,omitempty"`
+}
+
+// ExchangeCLILoginCode200Response defines model for ExchangeCLILoginCode_200_response.
+type ExchangeCLILoginCode200Response struct {
+	// Token The token stored with the code.
+	Token string `json:"token"`
+}
+
+// ExchangeCLILoginCodeRequest defines model for ExchangeCLILoginCode_request.
+type ExchangeCLILoginCodeRequest struct {
+	// Code The code from the CLI callback.
+	Code interface{} `json:"code"`
+
+	// CodeVerifier The PKCE code verifier that only the CLI knows.
+	CodeVerifier         interface{}            `json:"code_verifier"`
+	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
 // FieldError defines model for FieldError.
@@ -3039,6 +3074,12 @@ type SetEnvZeroSetupPasswordJSONRequestBody = SetEnvZeroSetupPasswordRequest
 // GetEnvZeroSetupStatusJSONRequestBody defines body for GetEnvZeroSetupStatus for application/json ContentType.
 type GetEnvZeroSetupStatusJSONRequestBody = CancelEnvZeroSetupRequest
 
+// CreateCLILoginCodeJSONRequestBody defines body for CreateCLILoginCode for application/json ContentType.
+type CreateCLILoginCodeJSONRequestBody = CreateCLILoginCodeRequest
+
+// ExchangeCLILoginCodeJSONRequestBody defines body for ExchangeCLILoginCode for application/json ContentType.
+type ExchangeCLILoginCodeJSONRequestBody = ExchangeCLILoginCodeRequest
+
 // UpsertPlatformDestinationSecretJSONRequestBody defines body for UpsertPlatformDestinationSecret for application/json ContentType.
 type UpsertPlatformDestinationSecretJSONRequestBody = UpsertPlatformDestinationSecretRequest
 
@@ -3660,6 +3701,85 @@ func (a ConsumePlatformTenantMagicLinkRequest) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for CreateCLILoginCodeRequest. Returns the specified
+// element and whether it was found
+func (a CreateCLILoginCodeRequest) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CreateCLILoginCodeRequest
+func (a *CreateCLILoginCodeRequest) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CreateCLILoginCodeRequest to handle AdditionalProperties
+func (a *CreateCLILoginCodeRequest) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["code_challenge"]; found {
+		err = json.Unmarshal(raw, &a.CodeChallenge)
+		if err != nil {
+			return fmt.Errorf("error reading 'code_challenge': %w", err)
+		}
+		delete(object, "code_challenge")
+	}
+
+	if raw, found := object["refresh_token"]; found {
+		err = json.Unmarshal(raw, &a.RefreshToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'refresh_token': %w", err)
+		}
+		delete(object, "refresh_token")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CreateCLILoginCodeRequest to handle AdditionalProperties
+func (a CreateCLILoginCodeRequest) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["code_challenge"], err = json.Marshal(a.CodeChallenge)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'code_challenge': %w", err)
+	}
+
+	object["refresh_token"], err = json.Marshal(a.RefreshToken)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'refresh_token': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for CreateEnvZeroHandoffRequest. Returns the specified
 // element and whether it was found
 func (a CreateEnvZeroHandoffRequest) Get(fieldName string) (value interface{}, found bool) {
@@ -3983,6 +4103,85 @@ func (a CreateTeamRequest) MarshalJSON() ([]byte, error) {
 	object["name"], err = json.Marshal(a.Name)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'name': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for ExchangeCLILoginCodeRequest. Returns the specified
+// element and whether it was found
+func (a ExchangeCLILoginCodeRequest) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ExchangeCLILoginCodeRequest
+func (a *ExchangeCLILoginCodeRequest) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ExchangeCLILoginCodeRequest to handle AdditionalProperties
+func (a *ExchangeCLILoginCodeRequest) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["code"]; found {
+		err = json.Unmarshal(raw, &a.Code)
+		if err != nil {
+			return fmt.Errorf("error reading 'code': %w", err)
+		}
+		delete(object, "code")
+	}
+
+	if raw, found := object["code_verifier"]; found {
+		err = json.Unmarshal(raw, &a.CodeVerifier)
+		if err != nil {
+			return fmt.Errorf("error reading 'code_verifier': %w", err)
+		}
+		delete(object, "code_verifier")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ExchangeCLILoginCodeRequest to handle AdditionalProperties
+func (a ExchangeCLILoginCodeRequest) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["code"], err = json.Marshal(a.Code)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'code': %w", err)
+	}
+
+	object["code_verifier"], err = json.Marshal(a.CodeVerifier)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'code_verifier': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
