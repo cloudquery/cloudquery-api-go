@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.15](https://github.com/cloudquery/cloudquery-api-go/compare/v1.14.14...v1.14.15) (2026-12-08)
+
+
+### Bug Fixes
+
+* Generate CloudQuery Go API Client from `spec.json` ([#411](https://github.com/cloudquery/cloudquery-api-go/issues/411)) ([6884368](https://github.com/cloudquery/cloudquery-api-go/commit/68843686511a06206dced9e4a72cff769fe2e707))
+
 ## [1.14.14](https://github.com/cloudquery/cloudquery-api-go/compare/v1.14.13...v1.14.14) (2026-12-02)
 
 
