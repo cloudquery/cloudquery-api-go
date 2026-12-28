@@ -6583,6 +6583,7 @@
             "description" : "The targets supported by this plugin version, formatted as <os>_<arch>",
             "example" : [ "linux_arm64", "darwin_amd64", "windows_amd64" ],
             "items" : {
+              "pattern" : "^[a-z0-9_]+$",
               "type" : "string"
             },
             "type" : "array"
@@ -6681,6 +6682,7 @@
           },
           "supported_targets" : {
             "items" : {
+              "pattern" : "^[a-z0-9_]+$",
               "type" : "string"
             },
             "type" : "array"
@@ -8449,6 +8451,7 @@
             "description" : "The targets supported by this plugin version, formatted as <os>_<arch>",
             "example" : [ "linux_arm64", "darwin_amd64", "windows_amd64" ],
             "items" : {
+              "pattern" : "^[a-z0-9_]+$",
               "type" : "string"
             },
             "type" : "array"
