@@ -2239,7 +2239,7 @@ type ResetUserPasswordRequest struct {
 	// Email Email address to reset
 	Email interface{} `json:"email"`
 
-	// Subdomain Subdomain to use in the URL
+	// Subdomain Subdomain to use in the password reset link. Defaults to `accounts` when omitted. Production permits only `accounts` and `cloud`; staging and local hosts are configured per environment.
 	Subdomain            *interface{}           `json:"subdomain,omitempty"`
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
@@ -2631,7 +2631,7 @@ type VerifyUserEmailRequest struct {
 	// ReturnTo Return to this URL after verification
 	ReturnTo *interface{} `json:"return_to,omitempty"`
 
-	// Subdomain Subdomain to use in the URL
+	// Subdomain Subdomain to use in the verification link. Defaults to `accounts` when omitted. Production permits only `accounts` and `cloud`; staging and local hosts are configured per environment.
 	Subdomain            *interface{}           `json:"subdomain,omitempty"`
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
