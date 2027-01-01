@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.14.15](https://github.com/cloudquery/cloudquery-api-go/compare/v1.14.14...v1.14.15) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** Update module github.com/oapi-codegen/runtime to v1.10.0 ([#419](https://github.com/cloudquery/cloudquery-api-go/issues/419)) ([8fff308](https://github.com/cloudquery/cloudquery-api-go/commit/8fff308f2347db119bbe0b50fd0bb70b9a9b0527))
+* Generate CloudQuery Go API Client from `spec.json` ([#411](https://github.com/cloudquery/cloudquery-api-go/issues/411)) ([6884368](https://github.com/cloudquery/cloudquery-api-go/commit/68843686511a06206dced9e4a72cff769fe2e707))
+* Generate CloudQuery Go API Client from `spec.json` ([#413](https://github.com/cloudquery/cloudquery-api-go/issues/413)) ([3bec107](https://github.com/cloudquery/cloudquery-api-go/commit/3bec107bc70a04be70fc2b652630c604cebe5f8c))
+* Generate CloudQuery Go API Client from `spec.json` ([#414](https://github.com/cloudquery/cloudquery-api-go/issues/414)) ([7c017f1](https://github.com/cloudquery/cloudquery-api-go/commit/7c017f1d72e0b9781173d691be8880204369f339))
+* Generate CloudQuery Go API Client from `spec.json` ([#415](https://github.com/cloudquery/cloudquery-api-go/issues/415)) ([816745f](https://github.com/cloudquery/cloudquery-api-go/commit/816745f1600cf9e370fe8b3a8ca6861273b6e0ab))
+
 ## [1.14.14](https://github.com/cloudquery/cloudquery-api-go/compare/v1.14.13...v1.14.14) (2026-12-02)
 
 
